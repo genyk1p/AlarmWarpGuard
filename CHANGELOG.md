@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.2.0 — 2026-11-27
+
+First public release (0.1.0 was not published; its entry is in CHANGELOG.md). What the mod does:
+- an SOI alarm keeps its time while the trajectory loses the encounter for a moment on rails;
+- an alarm whose time passed in one step of warp fires at once;
+- before an alarm that stops the warp or pauses the game, the warp on rails comes down step by step, at least 2 s of real time
+  ahead.
+
+New in 0.2.0 — only with the author's Homestead mod installed (not released yet); without it nothing changes:
+- With Homestead installed, the warp comes down before an alarm at the pace of Homestead's autopauses: its rule
+  (`Homestead.Autopause.Core.WarpLimit.MaxIndex` — the stock lead to ×1 divided by N) with its setting «faster by N»
+  (`Homestead.Autopause.Autopauses.WarpFaster`) read live; found by reflection, no reference to Homestead's DLL. Measured on the
+  save of the SOI overshoot (×100 000 to a Minmus encounter): N = 5 — ×1 in 4.4 s of real time, N = 1 — 23.6 s; 0.1.0 and the
+  stock alarm clock took 35 s or more.
+- With that pace, on rails, the stock alarm clock's own lowering (AlarmClockScenario.HandleWarpActions: a step once the alarm is
+  1.2 s of real time ahead) is skipped: it came before the faster pace at every step. The alarm itself fires as before.
+- With that pace a floor of its own: never a rate at which two of the longest frames (the game's «Max Physics Delta-Time») reach
+  the alarm — whatever Homestead's rule answers (a larger N, a changed rule); a warning once a scene when it bites. At 0.04 s it
+  never does. The alarm clock's «warp changed» sign is kept as the stock method sets it.
+- Without Homestead, or with its rule not found or failing: the 0.1.0 pace (2 s of real time ahead), the stock lowering kept,
+  one line in KSP.log.
+- For tests: `HomesteadPace.Use` (off — the 0.1.0 pace with Homestead too), `HomesteadPace.RulesType` / `SettingType` and
+  `HomesteadPace.Reload()` (the «not found» path); the trace line has the real time and the pace.
+
+## 0.1.0 — 2026-11-26
+- An SOI alarm seen ahead keeps its time (and its saved node time) while the warp runs on rails and the vessel's patch is FINAL:
+  the patched conics losing an encounter for a moment no longer moves it to the end of the orbit (and then to the SOI's exit). A
+  later encounter the solver reports is followed (KSPIE's persistent thrust changes orbits on rails).
+- An orbit alarm whose time passed in one step of warp fires at once instead of moving on to the next event.
+- Before the nearest alarm that stops the warp or pauses the game, the warp on rails is lowered at once to the highest rate that
+  still needs 2 s of real time to reach it — never raised; a stock «warp to» whose target comes first is left alone.
+- For tests: `Guard.Enabled` (the lowering) and `Guard.Hold` (the alarm kept) — off: as in the stock game; `Guard.Trace` — a
+  KSP.log line each frame near such an alarm.

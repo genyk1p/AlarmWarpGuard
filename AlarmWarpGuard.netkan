@@ -1,0 +1,21 @@
+{
+    "spec_version": "v1.4",
+    "identifier": "AlarmWarpGuard",
+    "name": "Alarm Warp Guard",
+    "abstract": "The stock alarm clock no longer lets the time warp run through an alarm that should stop it.",
+    "author": "Geny",
+    "license": "MIT",
+    "$kref": "#/ckan/github/genyk1p/AlarmWarpGuard",
+    "$vref": "#/ckan/ksp-avc",
+    "resources": {
+        "repository": "https://github.com/genyk1p/AlarmWarpGuard",
+        "bugtracker": "https://github.com/genyk1p/AlarmWarpGuard/issues"
+    },
+    "tags": [ "plugin", "convenience" ],
+    "depends": [
+        { "name": "Harmony2", "min_version": "2.2.1.0" }
+    ],
+    "install": [
+        { "find": "AlarmWarpGuard", "install_to": "GameData" }
+    ]
+}
