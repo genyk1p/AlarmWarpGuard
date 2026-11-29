@@ -2,6 +2,8 @@
 
 The stock alarm clock no longer lets the time warp run through an alarm that should stop it.
 
+Forum thread: https://forum.kerbalspaceprogram.com/topic/232240-112x-alarm-warp-guard-020-the-stock-alarm-clock-no-longer-lets-the-warp-run-through-an-alarm/
+
 ## The problem
 
 The stock alarm clock of Kerbal Space Program 1.12 can let the time warp run straight through an alarm that should stop it.
