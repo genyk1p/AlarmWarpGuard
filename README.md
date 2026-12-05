@@ -41,7 +41,7 @@ Settings: none. KSP.log lines start with `[AlarmWarpGuard]`.
 
 ## Installation
 
-- **CKAN:** search for "Alarm Warp Guard" (once it is indexed).
+- **CKAN:** search for "Alarm Warp Guard".
 - **By hand:** download the zip from [Releases](https://github.com/genyk1p/AlarmWarpGuard/releases) and copy
   `GameData/AlarmWarpGuard` into the game's `GameData` folder. Install Harmony 2 as well if you do not have it yet.
 
