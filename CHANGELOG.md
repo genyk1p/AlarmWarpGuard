@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-28
+
+- Says nothing about the maneuvers that Relay Formation (0.4.0 and later) flies by itself, ship after ship: it goes to the ships and stops the time where it has to. All others are watched as before.
+
 ## 0.3.0 — 2026-12-28
 
 - Watches the maneuvers of all ships, no alarm needed: the time stops three minutes before a burn starts and when a maneuver has passed without being flown; the game pauses, and a window

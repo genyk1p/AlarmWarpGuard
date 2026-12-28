@@ -158,6 +158,7 @@ namespace AlarmWarpGuard.Maneuvers
                 bool autopilot = false, waits = false;
                 foreach (Planned m in Plans.Standing)
                 {
+                    if (Taken.Is(m)) continue;
                     Wish w = wish;
                     if (own != null && m.Ship == own.persistentId)
                     {

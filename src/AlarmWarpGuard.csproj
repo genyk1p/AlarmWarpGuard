@@ -5,7 +5,7 @@
     <LangVersion>8.0</LangVersion>
     <AssemblyName>AlarmWarpGuard</AssemblyName>
     <RootNamespace>AlarmWarpGuard</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Product>AlarmWarpGuard</Product>
     <Description>Stock alarm clock: warp stops before an alarm that kills warp; an alarm overshot fires at once. Watches the maneuvers of all ships.</Description>
     <Copyright>Copyright (c) 2026 Geny, MIT</Copyright>
