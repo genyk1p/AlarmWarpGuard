@@ -18,7 +18,7 @@ namespace AlarmWarpGuard
     /// with warp: the nearest such alarm ahead (not fired) — the rate on rails is brought down at once to the highest one that
     /// needs at least <see cref="LeadSeconds"/> of real time to reach it, then lower again as it comes nearer; with Homestead
     /// installed — at the pace of its autopauses instead (<see cref="HomesteadPace"/>). The physics warp (×4 at most) is left
-    /// alone.
+    /// alone. A maneuver of any ship is such a moment too (<see cref="Maneuvers.ManeuverWatch"/>).
     /// </summary>
     [KSPAddon(KSPAddon.Startup.AllGameScenes, false)]
     public class Guard : MonoBehaviour
@@ -74,6 +74,7 @@ namespace AlarmWarpGuard
                 return;
             double now = Planetarium.GetUniversalTime();
             AlarmTypeBase next = null;
+            // the nearest moment to stop at: an alarm, or a maneuver when it comes first
             double left = double.MaxValue;
             foreach (var a in scenario.alarms.Values)
             {
@@ -85,13 +86,20 @@ namespace AlarmWarpGuard
                     next = a;
                 }
             }
-            if (next == null || TimeWarp.WarpMode != TimeWarp.Modes.HIGH) return;
-            if (Trace && left < Math.Max(TimeWarp.CurrentRate, Planetarium.TimeScale) * TraceSeconds)
+            if (Trace && next != null && TimeWarp.WarpMode == TimeWarp.Modes.HIGH && left < Math.Max(TimeWarp.CurrentRate, Planetarium.TimeScale) * TraceSeconds)
                 TraceLine(tw, next, left, now);
-            if (!Enabled) return;
+            string name = next?.title, id = next?.Id.ToString(CultureInfo.InvariantCulture);
+            double maneuver = Maneuvers.ManeuverWatch.NextStop;
+            bool first = maneuver > now && maneuver - now < left;
+            if (first)
+            {
+                left = maneuver - now;
+                name = id = Maneuvers.ManeuverWatch.NextName;
+            }
+            if (name == null || TimeWarp.WarpMode != TimeWarp.Modes.HIGH || !Enabled) return;
             // the stock «warp to» (a node, Ap, Pe, a point of the map) heading for a moment before the alarm stops there itself:
             // taken over, it would be cancelled and the vessel would pass its target
-            if (AutoWarpEngaged(tw) && tw.warpToUT <= next.ut) return;
+            if (AutoWarpEngaged(tw) && tw.warpToUT <= now + left) return;
 
             // never higher than the rate set (the player stepping down must not be pushed back up); the time may still run
             // faster than that rate while the game lowers it smoothly — also at ×1 just after a stop
@@ -116,9 +124,10 @@ namespace AlarmWarpGuard
             double scale = Planetarium.TimeScale;
             tw.CancelAutoWarp();
             TimeWarp.SetRate(target, true);
-            string key = next.Id + "|" + target;
+            if (target == 0 && first) Maneuvers.ManeuverWatch.BroughtTo = maneuver;
+            string key = id + "|" + target;
             if (_said.Add(key))
-                Log.Info($"«{next.title}» in {left.ToString("0", CultureInfo.InvariantCulture)} s: warp ×{tw.warpRates[from]} (time ×" +
+                Log.Info($"«{name}» in {left.ToString("0", CultureInfo.InvariantCulture)} s: warp ×{tw.warpRates[from]} (time ×" +
                          $"{scale.ToString("0", CultureInfo.InvariantCulture)}) → ×{tw.warpRates[target]}" +
                          (pace >= 0 ? $" (Homestead pace, faster by {faster})" : $" ({LeadSeconds} s of real time ahead)"));
         }
@@ -128,7 +137,7 @@ namespace AlarmWarpGuard
 
         /// <summary>Whether the stock «warp to» runs (TimeWarp.autoWarpEngaged, private); unknown — false (logged once): the guard
         /// then lowers the warp before an alarm even when the «warp to» target comes first.</summary>
-        static bool AutoWarpEngaged(TimeWarp tw)
+        internal static bool AutoWarpEngaged(TimeWarp tw)
         {
             if (!_autoWarpLooked)
             {

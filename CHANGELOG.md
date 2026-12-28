@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-28
+
+- Watches the maneuvers of all ships, no alarm needed: the time stops three minutes before a burn starts and when a maneuver has passed without being flown; the game pauses, and a window
+  offers to go to the ship, to delete the maneuver or to leave it. Before the burn of the ship you fly there is a line on the screen instead.
+- The start of the burn is remembered, so a ship with a weak engine is told of in time.
+- MechJeb flies the maneuver and has not lit the engine a minute after the burn should have begun: the game pauses and says so. MechJeb counts a long burn by all engines of the
+  stage, lit or not, and can begin hours late.
+- Silent while a burn runs, while MechJeb flies the maneuver in time, when it is flown but not deleted, and when a stock alarm on it will stop the time.
+- Settings: the difficulty settings, page «Alarm Warp Guard». The save gets one node, `ALARM_WARP_GUARD`.
+
 ## 0.2.0 — 2026-11-27
 
 First public release (0.1.0 was not published; its entry is in CHANGELOG.md). What the mod does:
