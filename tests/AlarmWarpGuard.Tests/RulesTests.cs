@@ -112,6 +112,38 @@ namespace AlarmWarpGuard.Tests
         }
 
         [Test]
+        public void The_start_told_by_the_flown_ship_replaces_what_was_known()
+        {
+            Planned m = Long();
+            double was = m.Burn;
+            Rules.Known(m, double.NaN, 0);
+            Assert.That(m.Burn, Is.EqualTo(was), "the engines are off: what was known stays");
+            m.Told = true;
+            Rules.Known(m, was + 60, 0);
+            Assert.That(m.Burn, Is.EqualTo(was + 60));
+            Assert.That(m.Told, Is.True, "the same burn, a little later");
+            m.Burn = was - 86400;
+            Rules.Known(m, was, was - 80000);
+            Assert.That(m.Told, Is.False, "the word was about a start that was wrong by a day");
+            m.Told = true;
+            m.Burn = was - 86400;
+            Rules.Known(m, was, was + 10);
+            Assert.That(m.Told, Is.True, "the burn should run already");
+        }
+
+        [Test]
+        public void An_autopilot_is_not_blamed_by_hearsay()
+        {
+            Planned m = Long();
+            m.Hearsay = true;
+            Assert.That(Rules.NowFlown(m, m.Burn + 600, W), Is.EqualTo(Say.Nothing));
+            Assert.That(double.IsPositiveInfinity(Rules.NextFlown(m, 0, W)), Is.True);
+            Assert.That(Rules.Now(m, m.Burn, W), Is.EqualTo(Say.Soon), "the time still stops before it");
+            Rules.Known(m, m.Burn, 0);
+            Assert.That(Rules.NowFlown(m, m.Burn + 600, W), Is.EqualTo(Say.Late));
+        }
+
+        [Test]
         public void The_same_maneuver_after_the_save_has_rounded_it()
         {
             var m = new Planned { Ship = 7, UT = 156079346.368222 };

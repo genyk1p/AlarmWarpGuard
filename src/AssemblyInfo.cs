@@ -1,1 +1,1 @@
-[assembly: KSPAssembly("AlarmWarpGuard", 0, 3, 1)]
+[assembly: KSPAssembly("AlarmWarpGuard", 0, 3, 2)]

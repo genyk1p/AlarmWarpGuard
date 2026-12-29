@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 — 2026-12-29
+
+- No more «MechJeb is late» days before a maneuver, and no stop a day too early. With propellant for more than 100 000 seconds (weak ion engines with a big tank) the game gives up counting the
+  delta-v of the ship and takes the start of every burn a day too early; engines it has not counted at all «start» at the maneuver itself. The mod now checks the game's number and, when it says
+  nothing, counts the start by the engines that are on, their limiters, the mass and the propellant.
+- With the engines off the last known start of the burn stays, so MechJeb that waits for an engine nobody has switched on is told of.
+- When the start of a burn turns out to be more than half an hour later than was thought, the word before it is said anew.
+
 ## 0.3.1 — 2026-12-28
 
 - Says nothing about the maneuvers that Relay Formation (0.4.0 and later) flies by itself, ship after ship: it goes to the ships and stops the time where it has to. All others are watched as before.

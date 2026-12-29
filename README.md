@@ -37,7 +37,7 @@ What happens in the stock game:
 Did you plan a maneuver and go to another ship? The stock game says nothing when its time comes. The mod watches the maneuvers of all ships, no alarm is needed:
 
 - **Before the burn.** Three minutes before the engine has to start, the warp stops, the game pauses, and a window offers to go to the ship. The start of the burn is the one the game
-  counts itself while you fly the ship; the mod remembers it. A probe with a weak engine that has to burn for two hours is told of 72 minutes before the maneuver, not at it.
+  counts itself while you fly the ship; when the game has not counted the ship's delta-v, the mod counts by the engines that are on. It is remembered. A probe with a weak engine that has to burn for two hours is told of 72 minutes before the maneuver, not at it.
 - **A missed maneuver.** It is in the past and was not flown: the game pauses, and you go to the ship, delete the maneuver, or leave it (then it is never spoken of again).
 - **The ship you fly:** before the burn only a line on the screen, and only when the warp carries you past the moment; if you warp past the maneuver itself, the same window without «go».
 

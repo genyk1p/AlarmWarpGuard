@@ -98,7 +98,7 @@ namespace AlarmWarpGuard.Maneuvers
             // the residue has a sense only around the body of the maneuver; the save keeps the whole delta-v, so it must be noted now
             if (n.patch != null && n.nextPatch != null && v.orbit.referenceBody == n.patch.referenceBody)
             {
-                double whole = n.DeltaV.magnitude, left = n.GetBurnVector(v.orbit).magnitude;
+                double whole = n.DeltaV.magnitude, left = n.GetBurnVector(n.patch).magnitude;
                 if (left < Whole * whole) m.Begun = true;
                 if (Rules.Flown(whole, left))
                 {
@@ -112,8 +112,8 @@ namespace AlarmWarpGuard.Maneuvers
             double count = n.startBurnIn;
             if (warping || burning || count == lastCount) return;
             lastCount = count;
-            double burn = Rules.BurnStart(now, count, n.UT);
-            if (!double.IsNaN(burn) && !(Math.Abs(burn - m.Burn) < 1)) m.Burn = burn;
+            // of the orbit the maneuver stands on, as the navball does it: it may be the one after a flyby
+            Rules.Known(m, BurnCount.Start(v, m, n.GetBurnVector(n.patch).magnitude, now, count), now);
         }
 
         static void Look(Vessel v)

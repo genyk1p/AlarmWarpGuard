@@ -15,6 +15,9 @@ namespace AlarmWarpGuard.Maneuvers.Core
         public double DeltaV;
         /// <summary>When the engine has to start; NaN — not known, the ship has not been flown with this maneuver.</summary>
         public double Burn = double.NaN;
+        /// <summary>The start is taken from an alarm of the game, which has it from the navball and can be wrong by a day, or belongs to the maneuver as it was before it was changed: enough
+        /// to stop the time, not to say that an autopilot is late.</summary>
+        public bool Hearsay;
 
         /// <summary>The player was told that it comes, or an alarm of the game did it.</summary>
         public bool Told;
@@ -81,7 +84,7 @@ namespace AlarmWarpGuard.Maneuvers.Core
 
         public static double NextFlown(Planned m, double now, Wish w) => Judged(m, w) && m.Burn + Late > now ? m.Burn + Late : double.PositiveInfinity;
 
-        static bool Judged(Planned m, Wish w) => !Silent(m, w) && !m.Begun && m.Burn < m.UT;
+        static bool Judged(Planned m, Wish w) => !Silent(m, w) && !m.Begun && !m.Hearsay && m.Burn < m.UT;
 
         static bool Silent(Planned m, Wish w) => !w.Watch || m.Left || m.Done || m.DeltaV < Mark;
 
@@ -92,6 +95,19 @@ namespace AlarmWarpGuard.Maneuvers.Core
         /// is left of it before the engine is lit.
         /// </summary>
         public static bool Flown(double deltaV, double left) => deltaV >= Mark && left <= Math.Max(0.05 * deltaV, Math.Min(1, 0.5 * deltaV));
+
+        /// <summary>A start later than the one known by more than this is another burn, seconds: the word before the old one was not about it.</summary>
+        const double Another = 30 * 60;
+
+        /// <summary>The flown ship tells the start of its burn; NaN — it cannot, and what was known stays.</summary>
+        public static void Known(Planned m, double burn, double now)
+        {
+            if (double.IsNaN(burn)) return;
+            if (burn - m.Burn > Another && burn > now) m.Told = false;
+            // the count trembles from frame to frame
+            if (!(Math.Abs(burn - m.Burn) < 1)) m.Burn = burn;
+            m.Hearsay = false;
+        }
 
         /// <summary>
         /// The start of the burn from the game's «in so many seconds» (ManeuverNode.startBurnIn); NaN — it says nothing: 0 is «not counted», without a working

@@ -165,7 +165,9 @@ namespace AlarmWarpGuard.Maneuvers
                         // the player is there: only the warp can carry them past it, and who saw the last minutes come at ×1 knows of them
                         if (!warping && !brought)
                         {
+                            // the start of the burn may turn out to be later: an engine is switched on, the maneuver is changed
                             if (Rules.Now(m, now, wish) == Say.Soon) seen.Add(m);
+                            else seen.Remove(m);
                             continue;
                         }
                         if (flying == null)

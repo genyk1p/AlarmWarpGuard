@@ -1,4 +1,4 @@
-Alarm Warp Guard 0.3.1
+Alarm Warp Guard 0.3.2
 
 The stock alarm clock no longer lets the time warp run through an alarm that should stop it:
 - an SOI alarm keeps its time while the trajectory loses the encounter for a moment at high warp;

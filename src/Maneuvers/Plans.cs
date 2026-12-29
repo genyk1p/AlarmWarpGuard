@@ -81,15 +81,21 @@ namespace AlarmWarpGuard.Maneuvers
                     break;
                 }
             if (m == null) m = new Planned { Ship = v.persistentId, UT = ut };
-            // the same moment, another maneuver: what was flown was the old one
-            if (m.DeltaV > 0 && Math.Abs(m.DeltaV - deltaV) > 0.01) m.Done = false;
+            // the same moment, another maneuver: what was flown was the old one, and the start of the burn is the old one's until the ship tells the new
+            if (m.DeltaV > 0 && Math.Abs(m.DeltaV - deltaV) > 0.01)
+            {
+                m.Done = false;
+                m.Hearsay = true;
+            }
             m.DeltaV = deltaV;
             m.Alarm = false;
             foreach (AlarmTypeManeuver a in alarms)
             {
                 if (!Of(a, m)) continue;
                 m.Alarm = true;
-                if (double.IsNaN(m.Burn)) m.Burn = BurnOf(a, ut);
+                if (!double.IsNaN(m.Burn)) continue;
+                m.Burn = BurnOf(a, ut);
+                m.Hearsay = true;
             }
             Standing.Add(m);
         }
@@ -179,6 +185,7 @@ namespace AlarmWarpGuard.Maneuvers
                 n.AddValue("ship", m.Ship.ToString(c));
                 n.AddValue("UT", m.UT.ToString("R", c));
                 if (!double.IsNaN(m.Burn)) n.AddValue("burn", m.Burn.ToString("R", c));
+                if (!double.IsNaN(m.Burn) && m.Hearsay) n.AddValue("hearsay", "True");
                 if (m.Told) n.AddValue("told", "True");
                 if (m.Left) n.AddValue("left", "True");
                 if (m.Done) n.AddValue("done", "True");
@@ -201,7 +208,7 @@ namespace AlarmWarpGuard.Maneuvers
             foreach (ConfigNode n in all.GetNodes(Item))
             {
                 if (!uint.TryParse(n.GetValue("ship"), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint ship) || !TimeOf(n, out double ut)) continue;
-                var m = new Planned { Ship = ship, UT = ut, Told = n.HasValue("told"), Left = n.HasValue("left"), Done = n.HasValue("done") };
+                var m = new Planned { Ship = ship, UT = ut, Told = n.HasValue("told"), Left = n.HasValue("left"), Done = n.HasValue("done"), Hearsay = n.HasValue("hearsay") };
                 if (double.TryParse(n.GetValue("burn"), NumberStyles.Float, CultureInfo.InvariantCulture, out double burn)) m.Burn = burn;
                 known.Add(m);
             }
